@@ -8,3 +8,13 @@ interface ImportMetaEnv {
 interface ImportMeta {
   readonly env: ImportMetaEnv
 }
+
+import type { PerfDeskFacade } from '@/api/scenario-service'
+
+declare global {
+  interface Window {
+    __PERF_DESK__?: PerfDeskFacade
+  }
+}
+
+export {}

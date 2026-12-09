@@ -1,5 +1,7 @@
 import { MODULE_BY_KEY } from '@/data/modules'
 import { allRows, listRows, resetRows, saveRows } from '@/data/local-store'
+import { loadScenario, saveScenario } from '@/data/scenario-store'
+import { createReviewForProfileConfirm } from '@/domain/migration'
 import type { ActionResult, EntryRow, ModuleMeta, OverviewResult, PageResult } from '@/data/types'
 import { domainFor } from '@/domain'
 
@@ -89,12 +91,18 @@ export function runAction(key: string, id: number, action: string): ActionResult
   return { ok: true, message: `${meta.entity}已${action}，当前状态「${target}」` }
 }
 
+function formatNow(): string {
+  const d = new Date()
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`
+}
+
 function syncBaselineOnProfileConfirm(profile: EntryRow): void {
   const version = String(profile['生效版本'] || '').trim()
   if (!version) return
   const baselines = listRows('baseline')
-  const hasBaseline = baselines.some(row => String(row['基线版本'] || '') === version)
-  if (!hasBaseline) {
+  let baseline = baselines.find(row => String(row['基线版本'] || '') === version)
+  if (!baseline) {
     const newId = Math.max(0, ...baselines.map(r => Number(r.id) || 0)) + 1
     const baselineEntry: EntryRow = {
       id: newId,
@@ -110,6 +118,24 @@ function syncBaselineOnProfileConfirm(profile: EntryRow): void {
       abnormal: false,
     }
     saveRows('baseline', [...baselines, baselineEntry])
+    baseline = baselineEntry
+  }
+
+  // 迁移/复核联动：把这条零值基线草稿同步到性能基线的「待复核清单」。
+  // 幂等：同一基线行已有关联复查时不重复建单。
+  try {
+    const scenario = loadScenario()
+    const linked = createReviewForProfileConfirm(scenario, {
+      baselineRowId: Number(baseline.id),
+      baselineCode: String(baseline['登记编号'] ?? `BASE-${String(baseline.id).padStart(4, '0')}`),
+      baselineVersion: version,
+      profileName: String(profile['剖面名称'] || ''),
+      now: formatNow(),
+      by: String(profile['负责人'] || 'system'),
+    })
+    if (linked.ok) saveScenario(linked.state)
+  } catch {
+    // 复核联动失败不阻断剖面确认主流程。
   }
 }
 

@@ -6,6 +6,7 @@ export const SEED_ROWS: Record<string, EntryRow[]> = {
     { "id": 2, "status": "待确认", "pending": true, "abnormal": true, "剖面名称": "商品详情页面试剖", "采集时刻": "2025-11-21 14:00:00", "页面URL": "https://example.com/product/123", "登记编号": "PROF-0002", "负责人": "zhangsan", "生效版本": "1.2.1", "附注": "产品图大量加载" },
     { "id": 3, "status": "已确认", "pending": false, "abnormal": false, "剖面名称": "搜索列表页剖面", "采集时刻": "2025-11-22 10:00:00", "页面URL": "https://example.com/search?q=phone", "登记编号": "PROF-0003", "负责人": "lisi", "生效版本": "1.3.0", "附注": "含瀑布流懒加载" },
     { "id": 4, "status": "已确认", "pending": false, "abnormal": false, "剖面名称": "用户中心剖面", "采集时刻": "2025-11-23 08:00:00", "页面URL": "https://example.com/profile", "登记编号": "PROF-0004", "负责人": "lisi", "生效版本": "1.3.0", "附注": "静态页面验证" },
+    { "id": 5, "status": "已确认", "pending": false, "abnormal": false, "剖面名称": "北岭步道·沿线剖面（生产图册）", "采集时刻": "2026-12-09 06:35:00", "页面URL": "http://127.0.0.1:5173/desk.html", "登记编号": "PROF-0005", "负责人": "linlan", "生效版本": "1.4.0", "附注": "生产图册 profile.js 真实传输 579 B，已捕获实测凭证 CRED-PROFILE-579；确认后生成 BASE-0005 零值草稿" },
   ],
   "bundle": [
     { "id": 1, "status": "草稿", "pending": true, "abnormal": false, "捆包名称": "vendor-utils", "文件数量": 15, "总体积": "2.5MB", "登记编号": "BUND-0001", "负责人": "zhangsan", "生效版本": "1.2.0", "附注": "公共工具库捆包" },
@@ -96,12 +97,14 @@ export const SEED_ROWS: Record<string, EntryRow[]> = {
     { "id": 2, "status": "待确认", "pending": true, "abnormal": true, "报告标题": "商品详情页性能专项", "覆盖版本": "1.2.1", "生成时刻": "2025-11-25", "登记编号": "REPO-0002", "负责人": "zhangsan", "生效版本": "1.2.1", "附注": "详情页异常分析" },
     { "id": 3, "status": "已确认", "pending": false, "abnormal": false, "报告标题": "搜索功能性能优化报告", "覆盖版本": "1.3.0", "生成时刻": "2025-11-28", "登记编号": "REPO-0003", "负责人": "lisi", "生效版本": "1.3.0", "附注": "搜索优化对比" },
     { "id": 4, "status": "已确认", "pending": false, "abnormal": false, "报告标题": "静态页面性能基线报告", "覆盖版本": "1.3.0", "生成时刻": "2025-12-01", "登记编号": "REPO-0004", "负责人": "wangwu", "生效版本": "1.3.0", "附注": "静态页基线建立" },
+    { "id": 5, "status": "已确认", "pending": false, "abnormal": false, "报告标题": "浏览器旧档·剖面传输手录月报（迁移前）", "覆盖版本": "1.2.x", "生成时刻": "2025-12-02", "登记编号": "REPO-0005", "负责人": "zhangsan", "生效版本": "1.2.0", "附注": "旧浏览器手录档案 HAND-PROFILE-001：profile.js 传输约 640 B（人工抄录原值）；迁移到实测凭证版本后，旧报告仍可按档案读回 640 B 原手录数值，不被 579 B 实测覆盖" },
   ],
   "baseline": [
     { "id": 1, "status": "草稿", "pending": true, "abnormal": false, "基线版本": "1.2.0", "测量指标": "FCP", "基线数值": "1500", "登记编号": "BASE-0001", "负责人": "zhangsan", "生效版本": "1.2.0", "附注": "FCP基线1500ms" },
     { "id": 2, "status": "待确认", "pending": true, "abnormal": true, "基线版本": "1.2.1", "测量指标": "LCP", "基线数值": "6500", "登记编号": "BASE-0002", "负责人": "zhangsan", "生效版本": "1.2.1", "附注": "LCP过高需优化" },
     { "id": 3, "status": "已确认", "pending": false, "abnormal": false, "基线版本": "1.3.0", "测量指标": "CLS", "基线数值": "0.05", "登记编号": "BASE-0003", "负责人": "lisi", "生效版本": "1.3.0", "附注": "CLS基线合格" },
     { "id": 4, "status": "已确认", "pending": false, "abnormal": false, "基线版本": "1.3.0", "测量指标": "TTI", "基线数值": "3200", "登记编号": "BASE-0004", "负责人": "wangwu", "生效版本": "1.3.0", "附注": "TTI基线可优化空间" },
+    { "id": 5, "status": "草稿", "pending": true, "abnormal": false, "基线版本": "1.4.0", "测量指标": "剖面脚本传输字节", "基线数值": "0", "登记编号": "BASE-0005", "负责人": "linlan", "生效版本": "1.4.0", "附注": "由「北岭步道·沿线剖面（生产图册）」确认时自动生成的零值草稿；待 profile.js 579 B 实测凭证复核（复查 REV-20261209-01）" },
   ],
   "compare": [
     { "id": 1, "status": "草稿", "pending": true, "abnormal": false, "基准剖面": "首页首屏性能剖面", "目标剖面": "商品详情页面试剖", "差异比率": "12.5", "登记编号": "COMP-0001", "负责人": "zhangsan", "生效版本": "1.2.1", "附注": "首页vs详情页" },

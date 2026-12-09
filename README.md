@@ -61,6 +61,44 @@ npm run build
 | 性能基线 | `baseline` | 性能基线 | 基线版本、测量指标、基线数值 |
 | 对比分析 | `compare` | 对比分析 | 基准剖面、目标剖面、差异比率 |
 
+## 生产图册与档案迁移复核（本次升级）
+
+仓库内另有独立的“现场路线图册”页面 `desk.html`（导航栏“查阅路线图册”或直接访问 `/desk.html`）：
+点击「查看沿线剖面」会按需动态加载 `profile.js` 渲染北岭步道三段剖面。该脚本的磁盘产物与
+开发服务器原始响应体都精确校准为 **579 B**（`vite.config.ts` 中的 `rawAtlasProfileScript`
+中间件对 `/profile.js` 直接回传原始字节，避免 Vite 转换与内联 sourcemap 膨胀；
+页面内用 `fetch(arrayBuffer)` 与 Resource Timing 交叉计量并显示真实字节数）。
+
+图册页「捕获实测凭证」会把凭证写入共享队列 `perf-profile-desk:atlas-captures`；
+「重新实测同名资源」生成的是独立的 `new-measurement` 凭证，**不会**按资源同名默认关联旧手录档。
+
+工作台新增 **档案迁移复核** 路由 `/migration`（左侧导航入口），并在 `/baseline`
+页面内嵌「性能基线 · 待复核清单」面板，核心规则与数据：
+
+- 数据键 `perf-profile-desk:migration-v1`：`credentials`（实测凭证）、`archives`
+  （浏览器原手录档案与分阶段迁移状态）、`reviews`（复查/确认单）、`activityLog`。
+- 迁移五阶段：读取旧手录档案 → 转换新版格式（手录原值快照永久保留）→ 凭证来源识别
+  （区分 `measured` / `hand` / `new-measurement`，禁止按同名合并）→ 迁移阶段确认（闸门）
+  → 同步待复核清单。支持开始、推进、模拟中途退出（进度持久化）、恢复、阶段确认；
+  完成后自动为手录档生成“再次申请”复查，不回填原已领复查。
+- 叙事种子状态：`CRED-PROFILE-579`（profile.js 真实传输 579 B，SHA-256 已留痕）；
+  旧手录档 `HAND-PROFILE-001`（同名 profile.js，手录 640 B）停在「凭证来源识别」中断；
+  复查 `REV-20261209-01` 已由复查员林岚按 579 B 真实脚本认领并发起 BASE-0005（数值 0 草稿）确认。
+- 从基线「重开复查」会给出逐来源判定：已校验实测证据可**直接在原确认中使用**（一键把
+  BASE-0005 的 0 订正为 579 并落盘为已确认）；未完成迁移的旧手录来源虽有原文件，
+  也必须等对应迁移阶段确认后**再次申请**；“尝试采用手录值”会被守卫拒绝并并列展示 640/579。
+- 旧报告（`/report` 的 REPO-0005 与迁移台“旧报告手录数值回溯”）始终可读回原手录 640 B。
+- 同一 localStorage 键的 `storage` 事件驱动跨窗口（两个浏览器窗口）状态同步。
+- 自动化/脚本核验门面：浏览器控制台调用 `window.__PERF_DESK__`，提供
+  `getState / verdict / reopenReview / confirmOriginalReview / tryApplyHandValue /
+  startMigration / resumeMigration / interruptMigration / advanceStage / confirmStage /
+  reapplyForArchive / createReviewForCredential / readLegacyHandValue / resetScenario`。
+
+纯领域规则在 `frontend/src/domain/migration.ts`（无 DOM 依赖，可单测），
+持久化在 `frontend/src/data/scenario-store.ts`，动作编排与基线行联动在
+`frontend/src/api/scenario-service.ts`，界面为 `src/views/MigrationView.vue` 与
+`src/components/ReviewListPanel.vue`。
+
 ## 约定
 
 - 所有模块共享 `frontend/src/views/WorkbenchView.vue|tsx`，读写统一走

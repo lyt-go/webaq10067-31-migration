@@ -31,6 +31,8 @@
       </article>
     </div>
 
+    <ReviewListPanel v-if="meta.key === 'baseline'" />
+
     <div v-if="crossModuleData" class="cross-module-panel">
       <h3>跨模块关联分析</h3>
       <div class="cross-grid">
@@ -130,7 +132,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 
 import {
   createEntry,
@@ -146,6 +148,7 @@ import {
   resetModule as resetModuleService,
 } from '@/api/local-service'
 import type { EntryRow } from '@/data/types'
+import ReviewListPanel from '@/components/ReviewListPanel.vue'
 
 const props = defineProps<{ moduleKey: string }>()
 const meta = moduleMeta(props.moduleKey)
@@ -320,6 +323,15 @@ async function reload() {
 }
 
 onMounted(reload)
+
+function handleExternalChange(event: Event) {
+  const detail = (event as CustomEvent<{ module?: string }>).detail
+  if (!detail?.module || detail.module === meta.key) {
+    void reload()
+  }
+}
+onMounted(() => window.addEventListener('perf-desk:entries-changed', handleExternalChange))
+onUnmounted(() => window.removeEventListener('perf-desk:entries-changed', handleExternalChange))
 </script>
 
 <style scoped>
